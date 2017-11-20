@@ -25,7 +25,7 @@
     * [Cloud Messaging] (#fcm) - Push Notifications (replacing old GCM)
     * [Analytics] (#fanalytics)
 
-##ToolBox##
+## ToolBox ##
 
 Is the main class of the library. It contains a large set of useful methods when programming for Android. The utility methods are ordered by functionalities:
 
@@ -100,22 +100,22 @@ Then, in the opened application:
 to cancel the notification.
 
 
-##Facebook##
+## Facebook ##
 
-###FB - Login###
+### FB - Login ###
 
-####Useful links####
+#### Useful links ####
 * [Facebook Login](https://developers.facebook.com/docs/android/login-with-facebook/v2.1)  
 * [Facebook - Getting Started](https://developers.facebook.com/docs/android/getting -started/)  
 * [Facebook Permissions](https://developers.facebook.com/docs/facebook-login/permissions/v2.1)  
 
-####Create Facebook Application####
+#### Create Facebook Application ####
 
 Create your Application in the Facebook developer portal at https://developers.facebook.com/, configure it properly. Save the facebook application id.
 
-####Prepare your application####
+#### Prepare your application ####
 
-#####Edit AndroidManifest.xml#####
+##### Edit AndroidManifest.xml #####
 
 Add in the "application" XML tag the following:
 
@@ -126,11 +126,11 @@ And before the "application" XML tag the required permissions:
 
     <uses-permission android:name="android.permission.INTERNET"/>  
 
-#####Set your Facebook Application id#####
+##### Set your Facebook Application id #####
 
 In your "strings.xml" file add a new string called "fb_app_id" containing the id of the application in Facebook Developer portal <https://developers.facebook.com/>.
 
-#####Decide where to put the Facebook Login in your Activity#####
+##### Decide where to put the Facebook Login in your Activity #####
 
 Paste the layout code bellow in your activity layout where you want it:
 
@@ -140,7 +140,7 @@ Paste the layout code bellow in your activity layout where you want it:
           android:layout_height="wrap_content"          
           tools:layout="@layout/fragment_fb_logn" />
 
-#####Iniitialize the Facebook Login Button#####
+##### Iniitialize the Facebook Login Button #####
 
 To do so you must:
 
@@ -158,13 +158,13 @@ Now, add in your Activity's onCreate:
 Whenever you need to show the Facebook Login button follow this step.
 
 
-### FB - Share###
+### FB - Share ###
 
 <b>Note</b>:<i>To share, <b>a valid active Facebook logged session must exists</b>, use the this library Facebook Login procedure to get a valid session. See [Facebook Login](#fb---login)</i>.  
 
 The steps once we have a valid session are:  
 
-####Decide where to put the Facebook Share in your Activity####
+#### Decide where to put the Facebook Share in your Activity ####
 
 Paste the layout code bellow in your activity layout where you want it:
 
@@ -174,7 +174,7 @@ Paste the layout code bellow in your activity layout where you want it:
           android:layout_height="wrap_content" 
           tools:layout="@layout/fragment_fb_share" />
 
-####Iniitialize the Facebook Share Button####
+#### Iniitialize the Facebook Share Button ####
 
 To do so you must:
 
@@ -192,9 +192,9 @@ Now, add in your Activity's onCreate:
     FacebookShareFragment fbShareFragment = (FacebookShareFragment)fragmentManager.findFragmentById(R.id.fbShareFragment);  
     fbShareFragment.initialize("app_Name", "some_caption", "some_description", "some_link", "some_picture_url", login_action_listener, logout_action_listener, share_sucess_listener, share_fail_listener, share_cancel_listener);
 
-##Ads Module##
+## Ads Module ##
 
-###Generate your banners and interstitial###
+### Generate your banners and interstitial ###
 
 Generate your Ads configuration in the AdMob portal at <https://apps.admob.com/>
 (to do so you need to have an AdSense, <http://www.adsense.com>, account and also an 
@@ -202,9 +202,9 @@ AdWords, <https://adwords.google.com>, accounts properly configured)
 
 Save the banner and interstitial ids.
 
-###Prepare your application###
+### Prepare your application ###
 
-####Edit AndroidManifest.xml####
+#### Edit AndroidManifest.xml ####
 
 Add in the "application" XML tag the following:
 
@@ -217,7 +217,7 @@ And before "application" XML tag the required permissions:
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
 
-####Create a Fragment extending AdFragment and set your AdMob Banner Id####
+#### Create a Fragment extending AdFragment and set your AdMob Banner Id ####
 
 Create a class called for example "your.package.MyAdsFragment" extending es.javocsoft.android.lib.toolbox.ads.AdFragment and modify the onCreateView() method:
 
@@ -231,7 +231,7 @@ Create a class called for example "your.package.MyAdsFragment" extending es.javo
               return super .onCreateView(inflater, container, savedInstanceState );
     }
 
-####Decide where to put the Banner in your Activity####
+#### Decide where to put the Banner in your Activity ####
 
 Paste the layout code bellow, for example, in a Relative Layout, in the bottom:
 
@@ -246,7 +246,7 @@ Be sure to set correctly the rest of elements of the layout. One has to have:
 
     android:layout_above="@+id/adFragment"
 
-####Show the banner####
+#### Show the banner ####
 
 First, put in your onCreate() method: 
 
@@ -257,13 +257,13 @@ And finally, in your onResume() method:
 
     ads.showAds();
 
-####Hide the banner####
+#### Hide the banner ####
 
 Simply, use::
 
     ads.hideAds();
 
-####Show an Interstitial####
+#### Show an Interstitial ####
 
 It is quite easy, just put this line when you want it:
 
@@ -274,16 +274,16 @@ It is possible also to set an interstitial click listener to be able to do somet
     InterstitialClickCallback interstitialClickcallback = new InterstitialClickCallback();
     AdInterstitial.getInstance().requestInterstitial("<your_admob_interstitial_id>", this, interstitialClickcallback);
 
-####Notes####
+#### Notes ####
 
 You can use the "ca-app-pub-3940256099942544/6300978111" ads unit id just for testing.
 
-####Useful Links####
+#### Useful Links ####
 
 [Google Ads - Quick-Start](https://developers.google.com/mobile-ads-sdk/docs/admob/android/quick-start)
   
 
-##Google Cloud Messaging (GCM) Module##
+## Google Cloud Messaging (GCM) Module ##
 
 You must follow the following steps:
 
@@ -299,9 +299,9 @@ package es.javocsoft.android.lib.toolbox.gcm.send.
 
 <b>Note</b>: <i>Under a WiFi connection, If your organization has a firewall that restricts the traffic to or from the Internet, you'll need to configure it to allow connectivity with GCM. The ports to open are: 5228, 5229, and 5230. GCM typically only uses 5228, but it sometimes uses 5229 and 5230. GCM doesn't provide specific IPs. It changes IPs frequently.</i>.
 
-###Configure your application in Google Cloud Console###
+### Configure your application in Google Cloud Console ###
 
-####Create your Project####
+#### Create your Project ####
 
 1. Go to http://console.developers.google.com and log in. Locate the "Create Project" button and press it to create a new one.  
 ![GCM - Google Cloud API - Step1](http://oi58.tinypic.com/292yb9v.jpg)
@@ -312,7 +312,7 @@ When Google Cloud Console finishes, it will show a verification mark in the bott
 3. Save the "Project Number" number somewhere. This number will be used in your Android application to tell it from which apps can receive notifications.  
 ![GCM - Google Cloud API - Step4](http://i57.tinypic.com/n3ub95.png)
 
-####Enable GCM in your project####
+#### Enable GCM in your project ####
 
 Now, we need to enable the Google Cloud Messaging system in order to be able to send and receive notifications in our application. To do so:
 
@@ -320,7 +320,7 @@ Go to "APIs & auth" section and select "APIs" option. Locate the "Google Cloud M
 
 ![GCM - Google Cloud API - Step5](http://i59.tinypic.com/2qa44za.png)
 
-####Generate Keys to send notifications from your server####
+#### Generate Keys to send notifications from your server ####
 
 These keys will allow us to send notifications to our Apps by using the Google Cloud Messaging API. To get this key:
 
@@ -334,7 +334,7 @@ These keys will allow us to send notifications to our Apps by using the Google C
 ![GCM - Google Cloud API - Step9](http://i60.tinypic.com/2j46hyc.png)  
 Save the API KEY somewhere. This is your key for sending notifications.
 
-####Prepare your application####
+#### Prepare your application ####
 
 Depending of the used IDE you have two options:
 
@@ -346,7 +346,7 @@ Depending of the used IDE you have two options:
 * Eclipse.
 ** Add "javocsoft-toolbox.jar" to the libs folder.
 
-#####Prepare AndroidManifest.xml#####
+##### Prepare AndroidManifest.xml #####
 
 Add before "application" XML tag the required permissions:
 
@@ -372,7 +372,7 @@ And in "application" XML tag the following:
 
 Where "your_application_package" is the package of your Android application.
 
-#####Prepare your code#####
+##### Prepare your code #####
 
 Declare these variables in your Main class:
 
@@ -436,11 +436,11 @@ Now, to handle GCM events:
 Create your event classes by extending the specified event classes. The implemented event classes are set
 when the Notification module is initialized.
 
-####Notes####
+#### Notes ####
 
 The notification content must be sent through GCM under a key called "message".
 
-####Useful Links####
+#### Useful Links ####
 
 [GCM - Client](https://developer.android.com/google/gcm/client.html)  
 [GCM - Advanced](http://developer.android.com/google/gcm/adv.html)  
@@ -448,13 +448,13 @@ The notification content must be sent through GCM under a key called "message".
 [GCM - Server - Error Codes](https://developer.android.com/google/gcm/http.html#error_codes)  
 
 
-##Google Analytics Campaigns & Tracking##
+## Google Analytics Campaigns & Tracking ##
 
 <b>Note</b>: This only work if the application is installed through the Google Play application.
 
-###Prepare your application###
+### Prepare your application ###
 
-####Edit AndroidManifest.xml####
+#### Edit AndroidManifest.xml ####
 
 Add before "application" XML tag the required permissions:
 
@@ -473,7 +473,7 @@ And in "application" XML tag the following:
         </intent-filter>
      </receiver>
 
-####Analytics Configuration files####
+#### Analytics Configuration files ####
 
 First, create the Analytics global configuration file "<b>global_tracker.xml</b>" in a folder called "xml" (create it if does not exists) under your "res" folder. Paste the text bellow:
 
@@ -519,11 +519,11 @@ Second, create the application Analytics configuration file "<b>app_tracker.xml<
         <screenName name="es.javocsoft.basetestapp.MainActivity">MainActivity</screenName>
     </resources>
 
-####Generate your application campaign####
+#### Generate your application campaign ####
 
 You can generate a campaign URL by using the Google provide tool [Google Campaign URL Tool](https://developers.google.com/analytics/devguides/collection/android/v4/campaigns?hl=es#google-play-url-builder>)
 
-####Testing####
+#### Testing ####
 
 You can test easily if all the system is well mounted by executing from the shell or prompt:
 
@@ -538,7 +538,7 @@ You can test easily if all the system is well mounted by executing from the shel
     Broadcasting: Intent { act=com.android.vending.INSTALL_REFERRER cmp=es.javocsoft.basetestapp/.CustomCampaignTrackingReceiver (has extras) }
     Broadcast completed: result=0
 
-####Execute something when Campign data is received####
+#### Execute something when Campign data is received ####
 
 You can also do something with the received campaign info. To do so, just create a class that extends CustomCampaignTrackingReceiver.OnProcessCampaignDataCallback and implement the class methods. Set an instance of your class in "onCreate()" method of your application main activity:
 
@@ -547,7 +547,7 @@ You can also do something with the received campaign info. To do so, just create
     //Set your callback to the campaign analytics tracker.
     CustomCampaignTrackingReceiver.onCampaignInfoReceivedCallback = analyticsCampaignCallback;
 
-###Tracking of application events in Analytics###
+### Tracking of application events in Analytics ###
 
 If you declined to use the auto-tracking by setting "ga_autoActivityTracking" to FALSE, in the activity that you want to track, put in onStart():
 
@@ -557,7 +557,7 @@ And finally, in onStop():
 
      GoogleAnalytics.getInstance(this).reportActivityStop(this);
 
-###Useful Links###
+### Useful Links ###
 
 [Usage](https://developer.android.com/reference/com/google/android/gms/analytics/GoogleAnalytics.html)  
 
@@ -572,17 +572,17 @@ And finally, in onStop():
 [Analytics Protocol Parameters Reference](https://developers.google.com/analytics/devguides/collection/protocol/v1/parameters)  
 [Issues](https://code.google.com/p/analytics-issues/issues/list?q=label:Component-MobileTracking)  
      
-##Google Drive##
+## Google Drive ##
 
 Now your applications can store data in the Cloud through <b>Google Drive</b> storage. This is quite useful to be able for example, to recover the user configuration or some files if the application is unninstalled and installed again. Library also allows to store this data in the "application folder" in the cloud, a place that can not be tampered.
 
-###Set-Up the Drive module###
+### Set-Up the Drive module ###
 
-####1. Authorize your application to use Google Drive API####
+#### 1. Authorize your application to use Google Drive API ####
 
 See <a href="https://developers.google.com/drive/android/auth">Google Drive API AUTH</a> to know how to achieve this step.
 
-####2. Get an instance of TBDrive Library Google Drive object####
+#### 2. Get an instance of TBDrive Library Google Drive object ####
 
 TBDrive is a singleton so save this call somewehere and call it whenever you need to do something with Google Drive. A goo place to get the instance of TBDrive could be in the onCreate() method of your activity.
 
@@ -593,19 +593,19 @@ TBDrive is a singleton so save this call somewehere and call it whenever you nee
 
 The callbacks TBDriveConnectionFailureListener, TBDriveConnectionListener and TBDriveConnectionSuspendedListener extend TBDriveConnectionCallback. This allows to trigger something when connection is done, fails or is suspended. You can leave them null if not required but at least a TBDriveConnectionListener should be used to check if connection is successfully done or not.
 
-####3. Configure onPause()####
+#### 3. Configure onPause() ####
 
 Add to your activity onPause() a call to TBDrive.drive_onPause().
 
-####4. Configure your Activity's onActivityResult()####
+#### 4. Configure your Activity's onActivityResult() ####
 
 Add in your Activity's onActivityResult the call to TBDrive.drive_checkForResolutionResult(). This allows to log-in in Google Drive if the user still has not granted the access to the application to its Google Drive.
 
-####5. Connect to Google Drive####
+#### 5. Connect to Google Drive ####
 
 Call TBDrive.drive_connect() to connect with Google Drive. A good place could be onStart() of your activity. To disconnect from Drive use TBDrive.drive_disconnect().
 
-###Usage###
+### Usage ###
 
 There is a set of methods to operate with Google Drive. These methods can be done in a synchronous way or asynchrnously.
 <ul>
@@ -642,7 +642,7 @@ When subscribing to changes in a file or when we want Google Drive to notify us 
 
 ...where TBDriveEventListener is a class that must extends TBDriveEventService.java.
 
-###Useful Links###
+### Useful Links ###
 
 For more information, see: 
 
@@ -650,7 +650,7 @@ For more information, see:
 [Google Drive API Reference](https://developers.google.com/android/reference/com/google/android/gms/drive/package-summary)
 
 
-##SMS Observer##
+## SMS Observer ##
 
 The <b>device must have telephony capabilities</b> in order to be able to sent/receive SMSs.  
 
@@ -666,11 +666,11 @@ This class allows to be able of doing something when a new SMS is received or se
 The object <b>msgReceivedCallback</b> and <b>msgSentCallback</b> are classes that must implement <i>SMSObserver.SMSRunnableTask</i> class. Whenever a SMS is received/sent, these two classes will allow you to do something. SMSRunnableTask provides you with the SMS data and context.
 
 
-##CMT Info Helper##
+## CMT Info Helper ##
 
 By using this class you will be able to get the owner company info for the given short-number. The information is obtained from the official CMT web page at <http://www.cmt.es>.  
 
-###Usage###
+### Usage ###
 
 Get an instance of the class:  
 
@@ -685,7 +685,7 @@ Once instantiated, it will download the information from the official CMT page. 
 
 The class saves in shared preferences the list, just in case no internet is not available when applications starts.
 
-##Media Scanner Notifier##
+## Media Scanner Notifier ##
 
 This class allows notifying to Android about a new image so it can appear in the Gallery. To use simply:
 
@@ -694,11 +694,11 @@ This class allows notifying to Android about a new image so it can appear in the
      new MediaScannerNotifier(context,filePath,"image/*", false);
 
 
-##Unzipper##
+## Unzipper ##
 
 Use this class to unzip a file.
 
-###Usage##
+### Usage ###
 
     String zipFile = Environment.getExternalStorageDirectory() + "/files.zip";
     String unzipLocation = Environment.getExternalStorageDirectory() + "/unzipped/";  
@@ -707,11 +707,11 @@ Use this class to unzip a file.
     Unzipper d = new Unzipper(zipFile, unzipLocation, true);
     d.unzip();
 
-##Android SQLite##
+## Android SQLite ##
 
 Use this set of classes to work with SQLite in Android.
 
-###Usage###
+### Usage ###
 
 It is quite simple:
 <ol>
@@ -722,7 +722,7 @@ It is quite simple:
 <li>Do any usage of it and when you do not need it, close it.
 </ol>
 
-###Examples###
+### Examples ###
 
 A table class:
 
@@ -854,7 +854,7 @@ Once you have all required classes ready, use them like follows:
     
 As you can see, it is quite easy.
     
-##Messenger##
+## Messenger ##
 
 To connect with an application messenger service and send message use the class Mezzenger.java. To use it:
 
@@ -862,7 +862,7 @@ To connect with an application messenger service and send message use the class 
     messenger.connect("application.package.service.ACTION");
     messenger.sendMessage(MSG_EVT_HI, 0, 0, null);
 
-##Messenger Service##
+## Messenger Service ##
 
 To have a messenger service in your app follow these steps:
 
@@ -907,9 +907,9 @@ And third, <b>add the messenger service to your application AndroidManifest.xml<
         </intent-filter>
     </service>
 
-##Android 6+ Permissions handle##
+## Android 6+ Permissions handle ##
 
-###Description###
+### Description ###
 
 Beginning in Android 6.0 (API level 23), users grant permissions to apps while the app is running, not when they install the app. If the device is running Android 5.1 (API level 22) or lower, or the app's targetSdkVersion is 22 or lower, the system asks the user to grant the permissions at install time.
 
@@ -974,7 +974,7 @@ An application prepared for <b>Android 6+</b> has to be able to deal with these 
 Start the App:
 * Do not ask for permissions and runs normally
 
-###Usage###
+### Usage ###
 
 <b>ToolBox</b> provides <b>methods to check for permissions</b> <u>allowing us to present to the user an informative dialog and also ask to allow them if they are not already granted</u>. <b>ToolBox uses</b> the Android <a href="http://developer.android.com/intl/es/tools/support-library/index.html" target="_blank"><b>Support Library</b></a> for backward Android compatibility.
 
@@ -1053,9 +1053,9 @@ To handle the permissions ask response, we must do the following:
     ToolBox.permission_areGranted(TheActivity.this, ToolBox.PERMISSION_LOCATION.keySet());
 
 
-##Location Service##
+## Location Service ##
 
-###Description###
+### Description ###
 
 ToolBox provides a localization service (class) ready to use in a project by declaring it properly in your Androidmanifest.xml. Enabling it makes your application to be aware of any location change even if the application
 is not started.
@@ -1069,7 +1069,7 @@ This service informs to an application about these events:
  <li><b>LOCATION_GPS_DISABLED</b>. Intent filter name: <i>es.javocsoft.android.lib.toolbox.location.service.intent.action.LOCATION_GPS_DISABLED</i></li>
 </ul>
 
-###Usage###
+### Usage ###
 
 Just declare the localization service in your AndroidManifest.xml:
 
