@@ -20,7 +20,7 @@
     * [Messenger](#messenger)
     * [Messenger Service](#messenger-service)
 * [Android 6+ Permissions handle](#android-6-permissions-handle)
-* [Location Service](#location-service)
+* [Location Service](#location-service) - Deprecated, use ToolBox#googleAPI_getApiClient()
 * Firebase
     * [Cloud Messaging] (#fcm) - Push Notifications (replacing old GCM)
     * [Analytics] (#fanalytics)
@@ -1058,7 +1058,7 @@ To handle the permissions ask response, we must do the following:
 ### Description ###
 
 ToolBox provides a localization service (class) ready to use in a project by declaring it properly in your Androidmanifest.xml. Enabling it makes your application to be aware of any location change even if the application
-is not started.
+is not started. This is <b>deprecated</b>, use Google API client Location Services (see  com.google.android.gms.location.LocationServices) with methods in ToolBox for Google API Client, see ToolBox#googleAPI_getApiClient(Context, GoogleApiClient.ConnectionCallbacks, GoogleApiClient.OnConnectionFailedListener, Api, List) and so.
 
 This service informs to an application about these events:
 <ul>
