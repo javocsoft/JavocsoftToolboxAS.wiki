@@ -22,8 +22,8 @@
 * [Android 6+ Permissions handle](#android-6-permissions-handle)
 * [Location Service](#location-service) - Deprecated, use ToolBox#googleAPI_getApiClient()
 * Firebase
-    * [Cloud Messaging](#fcm)
-    * [Analytics](#fana)
+    * [Cloud Messaging]
+    * [Analytics]
 
 ## ToolBox ##
 
@@ -1152,7 +1152,7 @@ Firebase is the new Google platform for applications and services. It includes a
 
 ### Cloud Messaging ###
 
-Replaces the old GCM (#fcm)
+Replaces the old GCM
 
 #### Configuration of the project in Firebase ####
 
@@ -1323,7 +1323,7 @@ Replaces the old GCM (#fcm)
 That is it! Now you can test sending notifications though the Google Firebase console :)
 
 
-### Analytics (#fana) ### 
+### Analytics ### 
 
 To use it, just add the following into your activity or application:
 
