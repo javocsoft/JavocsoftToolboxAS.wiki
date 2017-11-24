@@ -194,13 +194,13 @@ Now, add in your Activity's onCreate:
 
 ## Ads Module ##
 
-### Generate your banners and interstitial ###
+### Generate your banners, interstitial and Video Rewarded ad ###
 
 Generate your Ads configuration in the AdMob portal at <https://apps.admob.com/>
 (to do so you need to have an AdSense, <http://www.adsense.com>, account and also an 
 AdWords, <https://adwords.google.com>, accounts properly configured)
 
-Save the banner and interstitial ids.
+Save the banner, interstitial and video rewarded ad ids.
 
 ### Prepare your application ###
 
@@ -273,6 +273,51 @@ It is possible also to set an interstitial click listener to be able to do somet
 
     InterstitialClickCallback interstitialClickcallback = new InterstitialClickCallback();
     AdInterstitial.getInstance().requestInterstitial("<your_admob_interstitial_id>", this, interstitialClickcallback);
+
+#### Show a Video Rewarded Ad ####
+
+It is quite easy, just put this line when you want it:
+
+    AdInterstitial.getInstance().requestInterstitial("<your_admob_interstitial_id>", this, null);
+
+It is possible also to show a Video Rewarded ad click listener to be able to do something when user clicks on the ad. To achieve this just create a class that implements InterstitialRewardedVideoAdsListener.OnRewardedVideoInterstitialClickCallback. Implement the required methods and pass an instance of it to the interstitial call.
+
+    public class InterstitialRewardedVideoClickCallback extends InterstitialRewardedVideoAdsListener.OnRewardedVideoInterstitialClickCallback {
+        @Override
+        protected void pre_task() {
+            // TODO Auto-generated method stub
+        }
+        @Override
+        protected void task() {
+            Log.i(ToolBox.TAG, "Interstitial rewarded video cliked.");
+        }
+        @Override
+        protected void post_task() {
+            // TODO Auto-generated method stub
+        }
+    }
+
+Also we have the callback to process the reward when the user do not close the video, to use it implement InterstitialRewardedVideoAdsListener.OnRewardedVideoInterstitialRewardCallback and pass an instance of it to the interstitial call.
+
+    public class InterstitialRewardedVideoRewardCallback extends InterstitialRewardedVideoAdsListener.OnRewardedVideoInterstitialRewardCallback {
+        @Override
+        protected void pre_task() {
+            // TODO Auto-generated method stub
+        }
+        @Override
+        protected void task() {
+            Log.i(ToolBox.TAG, "Interstitial rewarded video reward obtained (type: " + rewardItem.getType() + "/amount: " + rewardItem.getAmount());
+        }
+        @Override
+        protected void post_task() {
+            // TODO Auto-generated method stub
+        }
+    }
+
+    InterstitialRewardedVideoClickCallback interstitialRewardedVideoClickcallback = new InterstitialRewardedVideoClickCallback();
+    InterstitialRewardedVideoRewardCallback interstitialRewardedVideoRewardcallback = InterstitialRewardedVideoRewardCallback();
+
+    AdRewardedVideoInterstitial.getInstance().requestInterstitial(ApplicationBase.module_ads_rewardedvideo_interstitial_id, this, interstitialRewardedVideoClickcallback, interstitialRewardedVideoRewardcallback);
 
 #### Notes ####
 
