@@ -1150,7 +1150,9 @@ Declaring it in your AndroidManifest.xml:
 
 Firebase is the new Google platform for applications and services. It includes a variety of services. The library implements Cloud Messaging and Analytics.
 
-### Cloud Messaging (FCM) - Push Notifications (replacing old GCM)(#fcm) ###
+### Cloud Messaging ###
+
+(FCM) - Push Notifications (replacing old GCM)(#fcm)
 
 #### Configuration of the project in Firebase ####
 
