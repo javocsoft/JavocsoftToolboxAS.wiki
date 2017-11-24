@@ -274,6 +274,11 @@ It is possible also to set an interstitial click listener to be able to do somet
     InterstitialClickCallback interstitialClickcallback = new InterstitialClickCallback();
     AdInterstitial.getInstance().requestInterstitial("<your_admob_interstitial_id>", this, interstitialClickcallback);
 
+#### Notes ####
+
+You can use the "ca-app-pub-3940256099942544/6300978111" ads unit id just for testing.
+
+
 #### Show a Video Rewarded Ad ####
 
 It is quite easy, just put this line when you want it:
@@ -321,7 +326,8 @@ Also we have the callback to process the reward when the user do not close the v
 
 #### Notes ####
 
-You can use the "ca-app-pub-3940256099942544/6300978111" ads unit id just for testing.
+You can use the "ca-app-pub-3940256099942544/5224354917" ads unit id just for testing.
+
 
 #### Useful Links ####
 
