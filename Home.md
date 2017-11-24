@@ -23,7 +23,7 @@
 * [Location Service](#location-service) - Deprecated, use ToolBox#googleAPI_getApiClient()
 * Firebase
     * [Cloud Messaging] (#fcm) - Push Notifications (replacing old GCM)
-    * [Analytics] (#fanalytics)
+    * [Analytics] (#fana)
 
 ## ToolBox ##
 
@@ -1150,7 +1150,7 @@ Declaring it in your AndroidManifest.xml:
 
 Firebase is the new Google platform for applications and services. It includes a variety of services. The library implements Cloud Messaging and Analytics.
 
-### Cloud Messaging (FCM) - Push Notifications (replacing old GCM) ###
+### Cloud Messaging (FCM) - Push Notifications (replacing old GCM)(#fcm) ###
 
 #### Configuration of the project in Firebase ####
 
@@ -1321,7 +1321,7 @@ Firebase is the new Google platform for applications and services. It includes a
 That is it! Now you can test sending notifications though the Google Firebase console :)
 
 
-### Analytics ### 
+### Analytics (#fana) ### 
 
 To use it, just add the following into your activity or application:
 
