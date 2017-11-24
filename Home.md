@@ -22,8 +22,8 @@
 * [Android 6+ Permissions handle](#android-6-permissions-handle)
 * [Location Service](#location-service) - Deprecated, use ToolBox#googleAPI_getApiClient()
 * Firebase
-    * [Cloud Messaging]
-    * [Analytics]
+    * [Cloud Messaging](#Cloud Messaging)
+    * [Analytics](#Analytics)
 
 ## ToolBox ##
 
