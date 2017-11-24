@@ -1152,7 +1152,7 @@ Firebase is the new Google platform for applications and services. It includes a
 
 ### Cloud Messaging ###
 
-(FCM) - Push Notifications (replacing old GCM)(#fcm)
+Replaces the old GCM (#fcm)
 
 #### Configuration of the project in Firebase ####
 
