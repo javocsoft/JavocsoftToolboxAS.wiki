@@ -1145,3 +1145,188 @@ Declaring it in your AndroidManifest.xml:
  </li> 
  <li>If service gets stopped, it will automatically run again.</li>
 </ul>
+
+## Firebase ##
+
+Firebase is the new Google platform for applications and services. It includes a variety of services. The library implements Cloud Messaging and Analytics.
+
+### Cloud Messaging (FCM) - Push Notifications (replacing old GCM) ###
+
+#### Configuration of the project in Firebase ####
+
+1.- Go to the Firebase web console at https://console.firebase.google.com. Create an account if you do not have one and the project if is a new one or do not have yet none.
+2.- Select the project.
+2.- Add the application (iOS, Android) or the web service to the project. Follow the web instructions.
+3.- Download the resulting JSON "google-services.json".
+
+#### Configuration of the Android Project ####
+
+4.- Open the application in the Android Studio framwork and select the "Project" view.
+5.- Go to the "app" module folder and paste the downloaded JSON into it. Open the JSON and in the "client" section, delete other clients that are not the application we are configuring if there are more clients thant the current app (locate your client by looking for your application package).
+6.- Return to the "Android" view.
+7.- Configure the file "AndroidManifest.xml" adding the following in the "Application" section:
+
+    <!-- Firebase Notification Module (FCM) -->
+    <service android:name="es.javocsoft.android.lib.toolbox.firebase.core.FirebaseCustomTokenReceiverService">
+        <intent-filter>
+            <action android:name="com.google.firebase.INSTANCE_ID_EVENT"/>
+        </intent-filter>
+    </service>
+    <service android:name="es.javocsoft.android.lib.toolbox.firebase.core.FirebaseCustomNotificationReceiver">
+        <intent-filter>
+            <action android:name="com.google.firebase.MESSAGING_EVENT"/>
+        </intent-filter>
+    </service>
+    <!-- Toucan Client  -->
+    <service android:name="es.javocsoft.android.lib.toucan.client.service.PendingOperationsDeliveryService" />
+    <!-- End Firebase Notification Module -->
+	
+8.- Initialize now the Firebase module:
+
+	8.1.- Create the **callback classes**; FCMRegCallback, FCMUnregCallback, FCMNotOpenCallback and FCMNotReceivedCallback. These will allow us to handle events such registration, un-registration, notification receival and opening events.
+
+    public class FCMRegCallback extends OnRegistrationCallback { 
+        @Override
+        protected void pre_task() {
+            // TODO Auto-generated method stub
+        }
+        @Override
+        protected void task() {
+            Log.i(NotificationModule.TAG, "GCM Registered with GCM, RegId: " + getFirebaseRegistrationToken());					
+            // TODO Auto-generated method stub
+        }
+        @Override
+        protected void post_task() {
+	    // TODO Auto-generated method stub
+        }
+    }
+			
+    public class FCMUnregCallback extends OnUnregistrationCallback {
+        @Override
+        protected void pre_task() {
+            // TODO Auto-generated method stub
+        }
+        @Override
+        protected void task() {
+            Log.i(NotificationModule.TAG, "Unregistered from GCM");
+        }
+        @Override
+        protected void post_task() {
+            // TODO Auto-generated method stub
+        }
+    }
+
+    public class FCMNotReceivedCallback extends OnNewNotificationCallback {
+        @Override
+        protected void pre_task() {
+            // TODO Auto-generated method stub
+        }
+        @Override
+        protected void task() {
+            Log.i(NotificationModule.TAG, "GCM Notification received.");										
+        }
+        @Override
+        protected void post_task() {
+            // TODO Auto-generated method stub
+        }
+    }
+
+    public class FCMNotOpenCallback extends OnOpenAckCallback {
+        @Override
+        protected void pre_task() {
+            // TODO Auto-generated method stub
+        }
+        @Override
+        protected void task() {
+            Log.i(NotificationModule.TAG, "GCM Notification opened.");										
+        }
+        @Override
+        protected void post_task() {
+            // TODO Auto-generated method stub
+        }
+    }
+
+8.2.- In the activity add the following:
+		
+    private static NotificationModule notificationModule;
+    private static NotificationOpenedReceiver notReceiver;
+    //Callbacks
+    public static FCMRegCallback regCbk = new FCMRegCallback();
+    public static FCMNotOpenCallback openCbk = new FCMNotOpenCallback();
+    public static FCMUnregCallback unregCbk = new FCMUnregCallback();
+    public static FCMNotReceivedCallback newNotCbk = new FCMNotReceivedCallback();
+	
+    /**
+    * Initializes the JavocSoft Toolbox Firebase notification module.
+    *
+    * @param context
+    * @param activityToCall        The activity that must be called once the user clicks in the notification.
+    * @param notificationTitle     The default notification title.
+    * @param multipleNotifications Set to TRUE to enable multiple notifications.
+    * @param groupNotificationsKey Multiple notifications are grouped by the specified notification group key.
+    * @param notBackgroundColor    The background color for the notification icon background.
+    * @param vibrate               Set to TRUE to enable vibration when notification arrives.
+    */
+    public void initializeFirebaseNotificationsModule(Context context, Class activityToCall, String notificationTitle, boolean multipleNotifications, String groupNotificationsKey, String notBackgroundColor, boolean vibrate) {
+
+    EnvironmentType env = EnvironmentType.PRODUCTION;
+    boolean enableLog = false;
+    if(ApplicationBase.debugMode) { //A way to know if your application is in debug mode or not
+        env = EnvironmentType.SANDBOX;
+        enableLog = true;
+    }
+
+    notificationModule = NotificationModule.getInstance(context, env, regCbk, openCbk, unregCbk, newNotCbk,
+						multipleNotifications, groupNotificationsKey, 						notBackgroundColor, vibrate, enableLog );
+
+    try {				                
+        notificationModule.firebaseInitializeModule(context,null,notificationTitle,activityToCall);
+        if(notOpenedReceiver==null) {
+            notOpenedReceiver = new NotificationOpenedReceiver();
+            context.registerReceiver(notOpenedReceiver, new IntentFilter(NotificationModule.NEW_NOTIFICATION_ACTION));
+            Log.i(Constants.TAG, "FCM INIT: Notification opened receiver set to [" + NotificationModule.NEW_NOTIFICATION_ACTION + "] action.");
+        }
+
+        if(notificationModule.firebaseGetRegistrationToken(this)!=null) {
+            Log.i(Constants.TAG, "FCM INIT: Token: " + notificationModule.firebaseGetRegistrationToken(this));
+        }
+    } catch (FirebaseException e) {
+        Log.e(Constants.TAG, "FCM INIT: Error initializing Firebase notification module (" + e.getMessage() + ").", e);
+    } catch (Exception e) {
+        Log.e(Constants.TAG, "FCM INIT: Un-expected error initializing Firebase notification module (" + e.getMessage() +     ).", e);
+    }
+}
+	
+8.3.- In the activity, in the "onCreate" method add:
+	
+    //Initialize Firebase Notifications module
+    initializeFirebaseNotificationsModule(getApplicationContext(), MainActivity.class, ToolBox.application_nameInfo(getApplicationContext(), MainActivity.class.getPackage().getName()), false, "testingfirebase", "#000000", true, true);
+	
+8.4.- In the activity, in the "onDestroy" method add:
+	
+    if(notOpenedReceiver!=null) {
+        try {
+            unregisterReceiver(notOpenedReceiver);
+        }catch (Exception e){}
+    }
+			
+8.5.- In the activity, in the "onResume" method add:
+	
+    notificationModule.firebaseCheckForNotificationReceival(this, getIntent());
+	
+8.6.- In the activity, in the "onNewIntent" method add::
+			
+    notificationModule.firebaseCheckForNotificationReceival(this, intent);
+
+That is it! Now you can test sending notifications though the Google Firebase console :)
+
+
+### Analytics ### 
+
+To use it, just add the following into your activity or application:
+
+AnalyticsModule analyticsModule = new AnalyticsModule(this); //where "this" is your application context.
+
+
+
+
