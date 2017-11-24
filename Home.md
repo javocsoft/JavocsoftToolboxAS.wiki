@@ -1325,7 +1325,7 @@ That is it! Now you can test sending notifications though the Google Firebase co
 
 To use it, just add the following into your activity or application:
 
-AnalyticsModule analyticsModule = new AnalyticsModule(this); //where "this" is your application context.
+    AnalyticsModule analyticsModule = new AnalyticsModule(this); //where "this" is your application context.
 
 
 
