@@ -24,6 +24,10 @@
 * Firebase
     * [Cloud Messaging](#cloud-messaging)
     * [Analytics](#analytics)
+* Background Job Scheduling Helpers
+    * [Job Service Scheduler Helper](#job-service-scheduler-helper)
+    * [Firebase Job Service Dispatcher Helper](#firebase-job-service-dispatcher-helper)
+* [Fingerprint Helper](#fingerprint-helper)
 
 ## ToolBox ##
 
@@ -1380,6 +1384,421 @@ To use it, just add the following into your activity or application:
 
     AnalyticsModule analyticsModule = new AnalyticsModule(this); //where "this" is your application context.
 
+## Job Service Scheduler Helper ##
 
+### Android Tasks execution ###
 
+<p>Before Android JobScheduler, we had AlarmManager API to schedule jobs, see android.app.AlarmManager which was present since Android version 1. Although significant changes and improvements were made to this API from version 19, to save battery of the device and boost the performance, the biggest drawback of Alarm Manager was that it solely works on the basis of time. To overcome this drawback, Google introduced JobScheduler ine API 21 which works on various conditions like availability of network, charging of device.</p>
 
+### Why to use Job Scheduler? ### 
+<p>Since <b>Android Oreo</b> (26+), what can be done and how is done in background has changed and there are limitations. As a resume:
+   <ul>
+       <li><b>Background Service Limitations</b>: While an app is idle, there are limits to its use of background
+       services. This does not apply to foreground services, which are more noticeable to the user.</li>
+       <li><b>Broadcast Limitations</b>: With limited exceptions, apps cannot use their manifest to register
+       for implicit broadcasts. They can still register for these broadcasts at runtime, and they
+       can use the manifest to register for explicit broadcasts targeted specifically at their app.</li>
+   </ul> 
+In summary, you can only start background Services from something that is considered to be in the foreground -  foreground is defined in the link below. These backgound execution limits do not affect Bound Services. If you declare a Bound Service, other components can bind to that service whether or not your app is in the foreground<br><br>
+ 
+These restrictions only apply to apps that target Android 8.0 (API level 26) or higher. However, users can enable most of these restrictions for any app from the Settings screen, even if the app targets an API level lower than 26. 
+<p>In most cases, apps can work around these limitations by using <b>JobScheduler jobs</b>, available since Android 21+. This approach lets an app arrange to perform work when the app isn't actively running, but still gives the system the leeway to schedule these jobs in a way that doesn't affect the user experience</p>
+
+<b>Android JobScheduler</b> allows you to use background executions with less impact on system resources such as battery or memory, but this is not all. Before you use it, keep the followings in mind:
+   <ul>
+       <li>By default, JobService runs on the main thread. Therefore, if you need a relatively long
+       runtime or complex operation, you must create a new thread or some other way to implement
+       asynchronous behavior.</li>
+       <li>id is a important key for identifying your job. Whether you use a static id or a dynamic
+       id, it depends on the scenario, but in most cases a static id is enough.</li>
+       <li>Changing any of the execution conditions would stop current Job.</li>
+       <li>More complex conditions of a job are make job harder to be executed and maintained . It
+       is important to determine the appropriate scenario between the consumption of the battery
+       and the frequency of its execution.</li>
+       <li>In addition, you should have a clear pause / resume scenarios to implement functionality
+       like a transaction, or to be able to resume at the last point in progress, in case the job
+       is canceled suddenly.</li>
+       <li>Job execution shares their life with Wakelock. The number of WakeLock and the time are
+       critical value to calculate the battery drain for that app. This can result in a negative
+       experience in the battery consumption that is monitored by the user if the job is
+       eventually triggered too often</li>
+   </ul>
+
+<p>More info at see <a href="https://developer.android.com/about/versions/oreo/background.html">Background Execution Limits</a></p>
+
+### About Android Doze and App Standby ###
+Doze and App Standby manage the behavior of all apps running on Android 6.0 or higher, regardless whether they are specifically targeting API level 23. See more at <a href="https://developer.android.com/training/monitoring-device-state/doze-standby.html#testing_doze_and_app_standby">Android Doze and App Standby</a>.
+
+### ToolBox <u>Job Service Scheduler Helper</u> (JobServiceSchedulerHelper) ###
+<p>This helper makes easier the usage of scheduled job services, see   android.app.job.JobService. You only have to implement JobServiceBase, customize the methods "onStart" and "onStop" to add your logic into the job and modify your AndroidManifest.xml. You can schedule recurrent jobs and/or one shoot jobs. Also, you can cancel all pending jobs or cancel an specific job.</p>
+<p>So, as a good practice, you should start using <b>Job Services</b>, by using this helper, instead usual background services for devices with Android 21+ for any background task you could need but, what happens to devices with Android minor than API level 21? For tasks we should use ToolBox "Firebase Job Service Dispatcher Helper" and for services we have to use ToolBox "JobIntentServiceBase" instead Service or IntentService.</p>
+ 
+<p>An example of usage of JobServiceSchedulerHelper:</p>
+ 
+  1.- Prepare our custom scheduled Job Service events receiver handler. Initialize the Job Service
+  Scheduler Helper.
+```
+   Handler jeh = new Handler(getApplicationContext().getMainLooper()){
+        &#64;Override
+        public void handleMessage(Message msg) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                switch (msg.what) {
+                   case JobServiceSchedulerHelper.MSG_JOB_HANDLER_START:
+                        Log.i("Job", "Custom Handler.START (jobId: " + (Integer)msg.obj + ")");
+                        break;
+                    case JobServiceSchedulerHelper.MSG_JOB_HANDLER_STOP:
+                        Log.i("Job", "Custom Handler.STOP (jobId: " + (Integer)msg.obj + ")");
+                        break;
+                    }
+                }
+        }
+    };
+ 
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+       //Initialize the Job Executor Helper
+       jobExecutorHelper = new JobServiceSchedulerHelper(getApplicationContext(), jeh);
+    }
+```
+ 
+  2.- Set your Job Service, extending {@link JobServiceBase} into your AndroidManifest.xml, in our
+  example, "JobWork":
+```
+   <service android:name=".JobWork"
+                android:permission="android.permission.BIND_JOB_SERVICE" />
+```
+ 
+  3.- Add the WAKE_LOCK permission (for older Android devices) also in our AndroidManifest.xml:
+```
+   <uses-permission android:name="android.permission.WAKE_LOCK"/>
+```
+ 
+  4.- Now, you can start scheduling your Job Services, always implementing {@link JobServiceBase}:
+```
+   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+        jobExecutorHelper.scheduleJob(1, null, null, null, null, null, null, null,
+                                    null, null, JobWork.class, 10);
+   }
+```
+ 
+  And that is all! Your first Job Service scheduled for Android to run some background stuff in 
+  Android devices with API Level 21+!<br>
+
+## Firebase Job Service Dispatcher Helper ##
+
+### Description ###
+<p>As an a more backwards compatibility Job scheduling solution, Google presented <b>Firebase Job Dispatcher</b>.</p>
+ 
+<p>Until <b>Firebase Job Dispatcher</b>, most of us were familiar with JobScheduler API (ToolBox JobServiceSchedulerHelper), see android.app.job.JobScheduler, which was introduced in API Level 21. The disadvantage of Job Service Scheduler was that was available only for devices with Android 21+.</p>
+ 
+JobScheduler was good news for all the developers whose app have minimum SDK version set to 21 or greater as they can use this API directly. But what about the apps whose minimum SDK is less than 21?. If this is your case, there are a couple of options available to the developers:
+  <ul>
+      <li><b>GcmNetworkManager</b>. Android bundled this module in Google Play services version 7.5. If
+      your application is running on Lollipop or above, GcmNetworkManager will use the framework’s
+      JobScheduler, so there is almost no difference between GcmNetworkManager and JobScheduler.
+      For those platforms below Lollipop, this class will only work if the Google Play services
+      is installed on the device and is having a version greater or equal to 7.5.<br>
+      <u>Note</u>: Google has stopped active development on this module and instead recommends using
+      Firebase Job Dispatcher for scheduling any task.</li>
+      <li><b>Firebase Job Dispatcher</b>. This library is a wrapper over GcmNetworkManager. But
+      there is one big advantage it holds over GcmNetworkManager. If Google Play Services app is not
+      installed or the app version is less than 7.5, then this library internally uses AlarmManager
+      to schedule the tasks. This can work up to minimum SDK 9. Similar to GcmNetworkManager, this
+      library uses the framework’s JobScheduler if the application is running on Lollipop and above.</li>
+  </ul>
+
+#### About Android Doze and App Standby ####
+Doze and App Standby manage the behavior of all apps running on Android 6.0 or higher, regardless whether they are specifically targeting API level 23. See more at <a href="https://developer.android.com/training/monitoring-device-state/doze-sandby.html#testing_doze_and_app_standby">Android Doze and App Standby</a>.
+
+More info about this library Google Firebase Library on GitHub <a href="https://github.com/firebase/firebase-jobdispatcher-android">GitHub firebase-jobdispatcher-android</a>
+ 
+### ToolBox <u>Firebase Job Dispatcher Helper</u> (FirebaseJobDispatcherHelper) ###
+<p>This helper class makes easier scheduling Job Services with Firebase Job Dispatcher. Use this class to create scheduled recurrent/non-recurrent tasks. For using a common service instead of a Job, see ToolBox JobIntentServiceBase.So this class is a helper to make easier for you the usage of Firebase Job Dispatcher. Follow these steps in order to successfully schedule a job:</p>
+
+  1.- Add the dependency to Firebase Job Dispatcher:
+ 
+```
+   implementation 'com.firebase:firebase-jobdispatcher:0.8.5'
+```
+ 
+  2.- Create your Firebase Dispatcher Job Service, see {@link com.firebase.jobdispatcher.JobService}.
+  Extracted from Google docs:
+```
+   import com.firebase.jobdispatcher.JobParameters;
+   import com.firebase.jobdispatcher.JobService;
+ 
+   public class MyJobService extends com.firebase.jobdispatcher.JobService {
+       @Override
+       //When your job is called by the framework, onStartJob() method will be invoked which runs
+       //on the main thread. This method returns a boolean which tells the framework whether there
+       //is more work remaining. We should consider offloading the code in onStartJob() to a new
+       //thread and return true. Returning true here tells the framework that more work is
+       //remaining. As soon as the job is completed we can call jobFinished() method which will
+       //indicate that the work for this job cycle is completed. If the code involves only some
+       //basic operations, then you can complete it in the main thread itself and returns false
+       //which means no more work is remaining.
+       public boolean onStartJob(JobParameters job) {
+           // Do some work here
+ 
+           return false; // Answers the question: "Is there still work going on?"
+       }
+       @Override
+       //This method is called when your job is stopped by the framework. The job can be stopped
+       //due to various reasons like the running constraints associated with the job are no longer
+       //satisfied. The method returns a boolean variable which tells whether the job should be
+       //tried again or not. If returned true, then the framework will put up this job again for
+       //execution.
+       public boolean onStopJob(JobParameters job) {
+           return false; // Answers the question: "Should this job be retried?"
+       }
+    }
+```
+  <p><b>NOTE</b>: When a job had been offloaded to a new thread and onStartJob() method returns true,
+  when the job in the new thread completes, we need to call
+  jobFinished(JobParameters params, boolean needsReschedule) method. Always make sure to inform the
+  framework explicitly that the work for this job has been completed using jobFinished() method .
+  If you fail to do so, the framework will consider the job as still running even if the job is
+  not running.</p>
+ 
+  3.- Add your Job Service to your application AndroidManifest.xml:
+ 
+```
+   <service
+       android:exported="false"
+       android:name=".MyJobService">
+           <intent-filter>
+               <action android:name="com.firebase.jobdispatcher.ACTION_EXECUTE"/>
+           </intent-filter>
+   </service>
+```
+
+  4.- Add the WAKE_LOCK permission also in our AndroidManifest.xml:
+```
+   <uses-permission android:name="android.permission.WAKE_LOCK"/>
+```
+
+  5.- Create your Firebase Job Dispatcher helper
+```
+   FirebaseJobDispatcherHelper taskDispatcher = new FirebaseJobDispatcherHelper(getApplicationContext());
+```
+
+  6.- Schedule your Firebase Job Service:
+```
+   taskDispatcher.scheduleRecurrentJob(JobFCMWork.class, "fcmTask01", false,
+				false,
+				60,
+				null,
+				RetryStrategy.DEFAULT_EXPONENTIAL, null,
+				null);
+```
+
+## Fingerprint Helper ##
+
+### Prerequisites ###
+Since Android Marshmallow, API Level 23, fingerprint authentication is available for any Android device with a fingerprint sensor.<br><br>
+ 
+### Description ###
+This helper class "FingerPrintAuthHelper" interacts with the fingerprint manager to perfom:
+  <ul>
+      <li>Authentication</li>
+      <li>Encryption of data with fingerprint authentication</li>
+      <li>Decryption of data with fingerprint authentication</li>
+  </ul>
+ 
+  <b>Note</b>: method used for encryption is AES. This is not the only option to encrypt, other
+  methods exist. In this helper the data is encrypted and decrypted in the following manner:
+  <br><br>
+   Encryption:
+   <ul>
+       <li>User gives helper the desired non-encrypted data.</li>
+       <li>User is required to provide fingerprint.</li>
+       <li>Once authenticated, the helper obtains a key from the KeyStore and encrypts the data
+       using a Cipher.</li>
+       <li>Data and IV salt (IV is recreated for every encryption and is not reused) are saved to
+       shared preferences to be used later in the decryption process.</li>
+   </ul>
+ 
+   Decryption:
+   <ul>
+       <li>User requests to decrypt the data.</li>
+       <li>User is required to provide fingerprint.</li>
+       <li>The helper builds a Cipher using the IV and once user is authenticated, the KeyStore
+       obtains a key from the KeyStore and deciphers the data.</li>
+   </ul>
+
+### Usage of the Fingerprint Helper (FingerPrintAuthHelper) ###
+
+It is quite easy:<br><br>
+ 
+   1.- <b>Prepare the layout</b> by adding to your activity the <b>fingerprint informative dialog</b>
+   part that shows when asking for fingerprint:
+```   
+   <RelativeLayout
+         android:id="@+id/askFingerprint"
+         android:layout_width="wrap_content"
+         android:layout_height="wrap_content"
+         android:layout_centerHorizontal="true"
+         android:layout_centerVertical="true"
+         android:layout_margin="10dp"
+         android:visibility="gone"
+         android:background="@drawable/roundedcorners_layout">
+ 
+         <ImageView
+             android:id="@+id/imageViewFP"
+             android:layout_width="wrap_content"
+             android:layout_height="wrap_content"
+             android:layout_marginTop="10dp"
+             android:src="@drawable/ic_fingerprint_black_48dp"
+             android:layout_centerHorizontal="true"/>
+ 
+         <TextView
+             android:id="@+id/textViewFPInfo"
+             android:layout_width="fill_parent"
+             android:layout_height="wrap_content"
+             android:layout_below="@+id/imageViewFP"
+             android:layout_centerHorizontal="true"
+             android:gravity="center_horizontal"
+             android:layout_marginLeft="10dp"
+             android:layout_marginRight="10dp"
+             android:layout_marginBottom="10dp"
+             android:text="@string/fingerprint_instructions"
+             android:textAppearance="@android:style/TextAppearance.Medium" />
+     </RelativeLayout>
+``` 
+   You can find "ic_fingerprint_black_48dp" in ToolBox or by looking for material resources at
+   <a href="https://material.io/icons/#ic_fingerprint">Material resources</a>.<br><br>
+ 
+2.- Now, declare the fingerprint informative layout to be ready in your whole activity class. Add the following on your activity "onCreate" event:
+ 
+```
+  askFingerprint = (RelativeLayout) findViewById(R.id.askFingerprint);
+```
+
+3.- <b>Declare required fingerprint hardware and permissions</b> in your AndroidManifest.xml:
+```
+   <uses-feature
+     android:name="android.hardware.fingerprint"
+     android:required="false" />
+ 
+   <uses-permission android:name="android.permission.USE_FINGERPRINT" />
+```
+ 
+4.- Declare your <b>cancellation signal</b>, accessible from the whole activity:
+```
+   CancellationSignal cancellationSignal;
+```
+ 
+5.- <b>Initialize the fingerprint helper</b> class:
+```
+   //Initialize fingerprint reader helper
+   FingerPrintAuthHelper fingerPrintAuthHelper = new FingerPrintAuthHelper(this);
+   if (!fingerPrintAuthHelper.init()) {
+       //If there was an error, show it
+       ToolBox.toast_createCustomToast(getApplicationContext(),fingerPrintAuthHelper.getLastError(), 
+             TolBox.TOAST_TYPE.ERROR, false);
+   }
+```
+ 
+6.- Create your <b>fingerprint events callback listener</b>, "getAuthListener(boolean)":
+```
+    @NonNull
+    private FingerPrintAuthHelper.Callback getAuthListener(final boolean isGetData) {
+        return new FingerPrintAuthHelper.Callback() {
+            @Override
+            public void onSuccess(String result) {
+                ToolBox.device_vibrate(getApplicationContext(), 50l);
+                askFingerprint.setVisibility(View.GONE);
+ 
+                if(result!=null && result.equals(FingerPrintAuthHelper.FP_AUTHORIZED)) {
+                    //We wanted only authorization
+                    // Set here your stuff
+ 
+                }else{
+                    if (isGetData) { //Encrypted data get
+                        //Your stuff with decrypted data
+                    } else { //Data was encrypted.
+                        //Your stuff once encrypted
+                    }
+                }
+            }
+ 
+            @Override
+            public void onFailure(String message) {
+                ToolBox.toast_createCustomToast(getApplicationContext(), message, ToolBox.TOAST_TYPE.ERROR, false);
+ 
+                //Your stuff here
+            }
+ 
+            @Override
+            public void onHelp(int helpCode, String helpString) {
+                ToolBox.toast_createCustomToast(getApplicationContext(), helpCode + ": (" + helpString + ")", 
+                      TolBox.TOAST_TYPE.ERROR, false);
+ 
+                //Your stuff here
+            }
+        };
+    }
+```
+
+7.- Now you can start using the fingerprint helper class:<br><br>
+ 
+To just authenticate with your fingerprint:
+```
+     //Show fingerprint informative dialog
+     askFingerprint.setVisibility(View.VISIBLE);
+     //Create your cancellation signal to be able to abort fingerprint scanner normally.
+     cancellationSignal = new CancellationSignal();
+     //Ask for fingerprint authentication
+     fingerPrintAuthHelper.auth(cancellationSignal, getAuthListener(false));
+```
+ 
+To encrypt and save some data:
+```
+     //Show fingerprint informative dialog
+     askFingerprint.setVisibility(View.VISIBLE);
+     //Create your cancellation signal to be able to abort fingerprint scanner normally.
+     cancellationSignal = new CancellationSignal();
+     //Ask for fingerprint encryption
+     fingerPrintAuthHelper.saveData(String, cancellationSignal, getAuthListener(false));
+```
+ 
+To recover some encrypted data:
+```
+     //Show fingerprint informative dialog
+     askFingerprint.setVisibility(View.VISIBLE);
+     //Create your cancellation signal to be able to abort fingerprint scanner normally.
+     cancellationSignal = new CancellationSignal();
+     //Ask for fingerprint decryption
+     fingerPrintAuthHelper.getData(cancellationSignal, getAuthListener(true));
+```
+ 
+8.- You can always cancel fingerprint authentication, just use the declared cancellation signal in your activity "onKeyDown" / "onBackPressed" events as follows:
+ 
+```
+    @RequiresApi(api = Build.VERSION_CODES.JELLY_BEAN)
+    @Override
+    public boolean onKeyDown(int keyCode, KeyEvent event)  {
+        if (Integer.parseInt(android.os.Build.VERSION.SDK) &#60; 5
+            && keyCode == KeyEvent.KEYCODE_BACK
+            && event.getRepeatCount() == 0) {
+            onBackPressed();
+            return true;
+        }
+        return super.onKeyDown(keyCode, event);
+    }
+ 
+    @RequiresApi(api = Build.VERSION_CODES.JELLY_BEAN)
+    @Override
+    public void onBackPressed() {
+        if(cancellationSignal!=null && !cancellationSignal.isCanceled()){
+            cancellationSignal.cancel();
+            cancellationSignal = null;
+ 
+            //Hide fingerprint ask layout
+            askFingerprint.setVisibility(View.GONE);
+        }
+    }
+```
+
+See also:<br><br>
+<a href="https://material.io/icons/#ic_fingerprint">Material Fingerprint resources</a><br>
+<a href="https://developer.android.com/about/versions/marshmallow/android-6.0.html">Android 6</a><br>
