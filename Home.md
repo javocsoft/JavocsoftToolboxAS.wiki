@@ -27,6 +27,7 @@
 * Background Job Scheduling Helpers
     * [Job Service Scheduler Helper](#job-service-scheduler-helper)
     * [Firebase Job Service Dispatcher Helper](#firebase-job-service-dispatcher-helper)
+    * [Base JobIntentService](#base-jobintentservice)
 * [Fingerprint Helper](#fingerprint-helper)
 
 ## ToolBox ##
@@ -1590,6 +1591,53 @@ More info about this library Google Firebase Library on GitHub <a href="https://
 				RetryStrategy.DEFAULT_EXPONENTIAL, null,
 				null);
 ```
+
+## Base JobIntentService ## 
+
+<p>This class "JobIntentServiceBase" implements <b>JobIntentService</b>, JobIntentService works in the same way as a Service or IntentService however, it enqueues the work into the JobScheduler on compatible Android targets, handling the compatibility for you if is not present.</p>
+ 
+<p>If you want to avoid issues with background limitations since Android Oreo (v26+) with your current services, see android.app.Service, granting compatibility between new and older versions, do the following:</p>
+ 
+1.- Add dependencies. JobIntentService needs Google Maven repository so you have to add it in your project build.gradle:
+```
+    allprojects {
+        repositories {
+            jcenter ()
+            maven {
+                url "https://maven.google.com"
+            }
+        }
+    }
+``` 
+and in your dependencies, at least v26 of compatibility support library is required:
+```
+   compile 'com.android.support:support-compat:26.0.0'
+```
+ 
+2.- Create/Modifiy your service, extending now <b>JobIntentServiceBase</b> and implements the methods  JobIntentServiceBase#onStart() and JobIntentServiceBase#onStop() to put in them your service stuff.<br><br>
+ 
+3.- Declare your service in your AndroidManifest.xml setting in it the permission    "android.permission.BIND_JOB_SERVICE":
+```
+   <service android:name=".ExampleJobIntentService"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+```
+ 
+4.- For pre-Oreo devices, you will have to add WAKE_LOCK permission in your manifest.xml:
+```
+   <uses-permission android:name="android.permission.WAKE_LOCK"/>
+``` 
+Now you can start service as usual, Android will decide how to run the service for you. Have in consideration that:
+   <ul>
+       <li>When running on anything less than Android Oreo, the service will start almost instantly.
+       On Android Oreo it will be subject to JobScheduler policies, in other words, it will not run
+       while the device is dozing and may get delayed more than an usual service when the system
+       is under heavy load.</li>
+       <li>On pre Android Oreo, the service can run indefinitely but on Android Oreo it will adhere
+       to the usual JobService execution type limits. At which point it will stop (not the process)
+       and continue execution at a later time.</li>
+   </ul>
+ 
+More info at <a href="https://developer.android.com/reference/android/support/v4/app/JobIntentService.html">JobIntentService</a>
 
 ## Fingerprint Helper ##
 
